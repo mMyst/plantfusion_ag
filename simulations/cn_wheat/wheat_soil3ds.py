@@ -96,7 +96,7 @@ def simulation(in_folder, out_folder,
                     min_depth = min_depth if min_depth is not None else 0.2 # unit : m
                     explo_rate = 0.01 #1cm par jour en m, approx. from Kirkegaard et Lillet 2007
 
-                    wheat.rooting_depth = day_count * explo_rate + min_depth
+                    wheat.rooting_depth = min(day_count * explo_rate + min_depth, soil.soil.dxyz[2][0] *len(soil.soil.dxyz[2]))
                     wheat.roots_bound = min(math.ceil(wheat.rooting_depth/soil.soil.dxyz[2][0]), len(soil.soil.dxyz[2])) #renvoie la couche jusqu'à laquelle les racines peuvent aller
             
 

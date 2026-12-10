@@ -16,8 +16,8 @@ import math
 def simulation(
     in_folder_legume, in_folder_wheat, out_folder,
     start_wheat, simulation_length, id_usm, 
-    run_postprocessing=False, run_graphs=False, writegeo=False, geostep=1,
-    wheatroot_type='profile',min_depth=None
+    usm_folder = 'LUBBAC', run_postprocessing=False, run_graphs=False, writegeo=False, geostep=1,
+    wheatroot_type='profile',min_depth=None, GAIc = 0.07
 ):
     try:
         # Create target Directory
@@ -43,6 +43,7 @@ def simulation(
     #     }
     # }
     RERmax_vegetative_stages_example = None
+    
     senescwheat_timestep = 1
     light_timestep = 4
   
@@ -81,7 +82,7 @@ def simulation(
         in_folder=in_folder_legume,
         out_folder=out_folder, 
         nameconfigfile='liste_usms_couplage.xls',
-        ongletconfigfile='LUBBAC',
+        ongletconfigfile=usm_folder,
         IDusm=id_usm, 
         planter=planter, 
         caribu_scene=True
@@ -103,9 +104,9 @@ def simulation(
         SOIL_PARAMETERS_FILENAME="inputs_soil_legume/Parametres_plante_exemple.xls",
         AXES_INITIAL_STATE_FILENAME="axes_initial_state.csv",
         HIDDENZONES_INITIAL_STATE_FILENAME="hiddenzones_initial_state.csv",
-        MANAGEMENT_FILENAME="management_zsowing.csv",
+        MANAGEMENT_FILENAME="management.csv",
         rootdistribtype=wheatroot_type,
-        gaic=0.07
+        gaic=GAIc
     )
 
     lighting = Light_wrapper(
@@ -123,7 +124,7 @@ def simulation(
                         out_folder=out_folder, 
                         IDusm=id_usm,
                         nameconfigfile='liste_usms_couplage.xls',
-                        ongletconfigfile='LUBBAC', 
+                        ongletconfigfile=usm_folder, 
                         legume_wrapper=legume, 
                         planter=planter, 
                         opt_residu=0, 
@@ -222,7 +223,7 @@ def simulation(
                 # wheat.GAIp = lighting.light.totaltrianglearea / lighting.domain_area
                 wheat.GAIp = elongwheat_tillering.compute_local_GAIp(
                     scene = lighting.light.to_plantGL(),
-                    radius = 0.10,
+                    radius = 0.125,
                     target_point=(0.125, 0.125, 0.0),
                     xy_only = True
                     )  
@@ -293,17 +294,18 @@ def simulation(
 if __name__ == "__main__":
     in_folder_legume = "inputs_soil_legume" #debut luzerne le 30/09/2024 => avancé au 24 septembre (doy 269) pour fitter l'apparition des feuilles
     in_folder_wheat = "inputs_fspmwheat"
-    out_folder = "outputs/WheatLuz_LUBBAC_VertLeaf_03_wiggle200"
+    out_folder = "outputs/WheatLuz_LUBBAC_AdelChapitre"
     start_wheat='18/11/2024' #semis au 18/11/2024, 3 feuilles au 07/01/2025 d'après données.
     simulation_length = 3430 #3370 = meme cumul thermique que référence. 3430 = arrêt à la fermeture du couvert blé d'après scan eric (09/04/2025)
     id_usm=2 #1 with reg, 2 without reg, 3 without reg and default aflalfa instead of timbale, all with perfect irrigation
     #11 reg meteo capteurs, #12 noreg  TODO : add accurate irrigation
     #21 22 for K type alfalfa
     writegeo = True
-    geostep = 10
+    geostep = 1
     run_postprocessing = True
     run_graphs = True
     simulation(in_folder_legume, in_folder_wheat, out_folder, 
-               start_wheat, simulation_length, id_usm, min_depth=0.01,
+               start_wheat, simulation_length, id_usm, usm_folder='LUBBAC',
+               min_depth=0.01, GAIc = 0.11,
                writegeo=writegeo, geostep=geostep, 
                run_graphs=run_graphs, run_postprocessing=run_postprocessing)

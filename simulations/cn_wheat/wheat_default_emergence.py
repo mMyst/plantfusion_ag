@@ -1,4 +1,4 @@
-from plantfusion.new_wheat_wrapper import Wheat_wrapper
+from plantfusion.adel_wheat_wrapper import Wheat_wrapper
 from plantfusion.light_wrapper import Light_wrapper
 from plantfusion.indexer import Indexer
 from plantfusion.planter import Planter

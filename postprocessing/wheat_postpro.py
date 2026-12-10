@@ -1,4 +1,4 @@
-from plantfusion.new_wheat_wrapper import Wheat_wrapper
+from plantfusion.adel_wheat_wrapper import Wheat_wrapper
 from plantfusion.indexer import Indexer
 from plantfusion.planter import Planter
 
@@ -53,7 +53,10 @@ def w_postpro(out_folder, meteo_file =  "meteo_Ljutovac2002.csv", run_postproces
 if __name__ == "__main__":
     #default folder : r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default'
     out_folder = r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\wheat_LUBBAC_emergence'
-    out_folder = r"C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default_emergence"
-    w_postpro(out_folder, meteo_file='meteo_Ljutovac2002_since_sowing_on_19981015.csv',run_postprocessing=True, run_graphs=True)
-    # w_postpro(out_folder, meteo_file='LUBBAC_H_24_25_capteurs.csv',run_postprocessing=True, run_graphs=True)
+    out_folder = r"C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\Wheat_LUBBAC_testsoilN"
+    out_folder = r"C:\Users\agrumel\Documents\Data\Sorties GxGxM\1_GAIc0.11_autoreg0"
+    out_folder = r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_AdelChapitre_vf"
+
+    # w_postpro(out_folder, meteo_file='meteo_Ljutovac2002_since_sowing_on_19981015.csv',run_postprocessing=True, run_graphs=True)
+    w_postpro(out_folder, meteo_file='LUBBAC_H_24_25_capteurs.csv',run_postprocessing=True, run_graphs=True)
 #'LUBBAC_H_24_25_capteurs.csv'

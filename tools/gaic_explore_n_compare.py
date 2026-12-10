@@ -185,9 +185,9 @@ if __name__ == "__main__":
      }
 
     FOLDERS_BASE = {
-        "Wheat": r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_emergence_adel", 
-        "WheatLuz": r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuz_LUBBAC_emergence_adel",
-        "WheatLuzREG": r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuzREG_LUBBAC_emergence_adel_autoGAI",
+        "Wheat": r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_AdelChapitre_vf", 
+        "WheatLuz": r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuz_LUBBAC_AdelChapitre",
+        # "WheatLuzREG": r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuzREG_LUBBAC_emergence_adel_autoGAI",
      }
     # 3. Périodes temporelles d'intérêt (DOY)
     PERIODS = {
@@ -198,7 +198,7 @@ if __name__ == "__main__":
         'T5': (365+6, 365+11)  # 06/01 au 11/01
     }
     
-    INIT_TARGET_X, INIT_TARGET_Y, INIT_RADIUS, INIT_GAIC = 0.125, 0.125, 0.10, 0.07
+    INIT_TARGET_X, INIT_TARGET_Y, INIT_RADIUS, INIT_GAIC = 0.125, 0.125, 0.125, 0.11
 
     lubbac_mapping = load_lubbac_mapping(LUBBAC_PATH)
     dataset = load_and_sync_datasets(FOLDERS_BASE, lubbac_mapping)
@@ -299,7 +299,7 @@ if __name__ == "__main__":
     ax_slider_y = fig.add_axes([0.15, 0.10, 0.65, 0.03])
     ax_slider_r = fig.add_axes([0.15, 0.05, 0.65, 0.03])
 
-    slider_c = Slider(ax_slider_c, 'Seuil GAIc', 0.0, 0.50, valinit=INIT_GAIC, valstep=0.01)
+    slider_c = Slider(ax_slider_c, 'Seuil GAIc', 0.0, 0.50, valinit=INIT_GAIC, valstep=0.005)
     slider_x = Slider(ax_slider_x, 'Target X (m)', 0.0, 0.30, valinit=INIT_TARGET_X, valstep=0.005)
     slider_y = Slider(ax_slider_y, 'Target Y (m)', 0.0, 0.30, valinit=INIT_TARGET_Y, valstep=0.005)
     slider_r = Slider(ax_slider_r, 'Radius (m)', 0.01, 0.20, valinit=INIT_RADIUS, valstep=0.005)

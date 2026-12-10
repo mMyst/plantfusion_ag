@@ -187,6 +187,7 @@ def simulation(
 
         wheat_t_count = 0
         wheat_day_count = 0
+        light_run_count = 0
         
 
         #compute GAIp using total triangle area stored in LVM and domain area from planter
@@ -212,7 +213,7 @@ def simulation(
                     legume.derive(t_legume)
 
                 lighting.writegeo=False
-                if t_legume%geostep == 0 :
+                if light_run_count%geostep == 0 :
                     lighting.writegeo=True 
 
                 wheat_input, stems = wheat.light_inputs(planter)
@@ -234,6 +235,8 @@ def simulation(
                     parunit="RG",
                     stems=stems
                 )
+                light_run_count+=1
+
                 if daylight:
                     wheat.light_results(energy=wheat.energy(t_wheat), lighting=lighting)
 

@@ -3,11 +3,19 @@ import pandas as pd
 from matplotlib.backends.backend_pdf import PdfPages
 import matplotlib.pyplot as plt
 
-delta_t_simuls = 0  #1872 #1509
-# meteo_data = pd.read_csv(os.path.join('inputs_fspmwheat', 'LUBBAC_H_24_25_capteurs.csv'), index_col='t')
-meteo_data = pd.read_csv(os.path.join('inputs_fspmwheat', 'cnwheat_2500\meteo_Ljutovac2002.csv'), index_col='t')
+delta_t_simuls = 1872  #1872 #1509
+
+# Bornes relatives à delta_t_simuls (mettre None pour ne pas borner)
+t_min_rel = 900    # ex: 1000 -> filtrera à partir de delta_t_simuls + 1000
+t_max_rel = 3400    # ex: 3000 -> filtrera jusqu'à delta_t_simuls + 3000
+
+meteo_data = pd.read_csv(os.path.join('inputs_fspmwheat', 'LUBBAC_H_24_25_capteurs.csv'), index_col='t')
+# meteo_data = pd.read_csv(os.path.join('inputs_fspmwheat', 'cnwheat_2500\meteo_Ljutovac2002.csv'), index_col='t')
 meteo_data['Date'] = pd.to_datetime(meteo_data['Date'], format='%d/%m/%Y')
 
+def filter_by_t(df, tmin, tmax):
+    """Filtre un DataFrame sur la colonne 't' entre tmin et tmax inclus."""
+    return df[(df['t'] >= tmin) & (df['t'] <= tmax)].copy()
 
 def add_date_axis(ax, meteo_data):
     """Helper function to add the secondary Date x-axis."""
@@ -543,7 +551,8 @@ if __name__ == '__main__':
         # 'Default_bis': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default_temp\wheat',
         # 'Default' : r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default\wheat',
 
-        
+
+
         # 'Tillers_0': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default_tillers\0til\wheat',
         # 'Tillers_1': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default_tillers\1til\wheat',
         # 'Tillers_2': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default_tillers\2til\wheat',
@@ -554,9 +563,9 @@ if __name__ == '__main__':
         # 'Soil3DS_Profile_0.2m': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_soil3ds_debug\profile\0.2m\wheat',
         # 'Soil3DS_Profile_0.2m_gradient': r'C:\Users\agrumel\Documents\Data\Sorties CNWheat\soil3ds_302010_N/wheat',
 
-        'Homogeneous': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_soil3ds_debug\homogeneous\1.5m\wheat',
-        'Profile': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_soil3ds_debug\profile\0.2m\wheat',
-        'Profile_Ngradient': r'C:\Users\agrumel\Documents\Data\Sorties CNWheat\soil3ds_302010_N\wheat',
+        # 'Homogeneous': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_soil3ds_debug\homogeneous\1.5m\wheat',
+        # 'Profile': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_soil3ds_debug\profile\0.2m\wheat',
+        # 'Profile_Ngradient': r'C:\Users\agrumel\Documents\Data\Sorties CNWheat\soil3ds_302010_N\wheat',
 
 
         # 'Soil3DS_Profile_0.2m_50N': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_soil3ds\profile\0.2m_50N\wheat',
@@ -570,9 +579,12 @@ if __name__ == '__main__':
         # 'LUBBAC_wheat' : r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\wheat_LUBBAC\wheat',
         # 'default_meteo_LUBBAC' : r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\cnwheat_default_meteo_LUBBAC\wheat',
 
-        # "WL_LUBBAC" : r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuz_LUBBAC_emergence_adel\wheat",
-        # "WLR_LUBBAC" : r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuzREG_LUBBAC_emergence_adel\wheat",
-        # "W_LUBBAC" : r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_emergence_adel\wheat",
+        # 'WhAl' : r'C:\Users\agrumel\Documents\Data\Sorties Couplage\full_coupling_LUBBAC_nogel_1900\wheat',
+        # 'WhAl_frost': r'C:\Users\agrumel\Documents\Data\Sorties Couplage\full_coupling_LUBBAC_gel_1900\wheat',
+
+        "WhAl" : r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuz_LUBBAC_emergence_adel\wheat",
+        "WhAl_Reg" : r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuzREG_LUBBAC_emergence_adel\wheat",
+        # "Wh" : r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_emergence_adel\wheat",
 
         # "Wheat_LUBBAC" : r"C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\Wheat_LUBBAC_AdelZsow\wheat",
         # 'Pure modRER': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\Wheat_LUBBAC_emergence_modRer\wheat',
@@ -585,15 +597,13 @@ if __name__ == '__main__':
         # 'WL_VertLeaf03': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\WheatLuz_LUBBAC_VertLeaf_03\wheat',
         # 'WL_VertLeaf03dyn': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\WheatLuz_LUBBAC_VertLeaf_03_wiggle6\wheat',
         # 'WL_VertLeaf03dyn_wide': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\WheatLuz_LUBBAC_VertLeaf_03_wiggle10\wheat',
-        # 'WL_VertLeaf03dyn_wider': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\WheatLuz_LUBBAC_VertLeaf_03_wiggle200\wheat',
+        # 'WL_VertLeaf03dyn_wider': r'C:\Users\agrumel\Documents\Data\Simul LUBBAC\WheatLuz_LUBBAC_VertLeaf_03_wiggle200\wheat',
 
         # 'W_VertLeaf03dyn':r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\Wheat_LUBBAC_VertLeaf_03\wheat',
         # 'W_VertLeaf03dyn_wide': r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\Wheat_LUBBAC_VertLeaf_03_10\wheat',
-        # 'W_VertLeaf03dyn_wider':r'C:\Users\agrumel\Code\Python_Ecophy\plantfusion_ag\outputs\Wheat_LUBBAC_VertLeaf_03_200\wheat',
+        # 'W_VertLeaf03dyn_wider':r'C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_VertLeaf_03_200\wheat',
 
 
-
-          
     }
 
     # simulations_paths = {
@@ -615,11 +625,11 @@ if __name__ == '__main__':
     
     #Simul CNWheat Plantfusion avec meteo LUBBAC
     # dirpath_control  = r"c:\Users\agrumel\Documents\Data\Sorties CNWheat\Tests LUBBAC Temperature\cnwheat_default_emergence_meteo_lubbac\wheat"
-    # dirpath_control = r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_emergence\wheat"
+    dirpath_control = r"C:\Users\agrumel\Documents\Data\Simul LUBBAC\Wheat_LUBBAC_emergence\wheat"
     
 
     #simul CNWheat Marion depuis mon ordi
-    dirpath_control = r'C:\Users\agrumel\Code\Python_Ecophy\WheatFspm\fspm-wheat\example\Vegetative_stages'
+    # dirpath_control = r'C:\Users\agrumel\Code\Python_Ecophy\WheatFspm\fspm-wheat\example\Vegetative_stages'
 
     #Simul CNWheat OpenAlea
     # dirpath_control = r'C:\Users\agrumel\Documents\Data\Sorties CNWheat\Vegetative_stages - V2 Marion\outputs'
@@ -682,21 +692,42 @@ if __name__ == '__main__':
         df_elt_outputs = pd.read_csv(os.path.join(OUTPUTS, 'elements_outputs.csv'))
         dict_current_elements_outputs[sim_name] = df_elt_outputs
 
-        
-        
+    # Calcul des bornes tmin / tmax (relatives à delta_t_simuls si renseignées)
+    first_sim_key = list(dict_current_axes.keys())[0]
+    tmin = (delta_t_simuls + t_min_rel) if t_min_rel is not None else dict_current_axes[first_sim_key]['t'].min()
+    tmax = (delta_t_simuls + t_max_rel) if t_max_rel is not None else dict_current_axes[first_sim_key]['t'].max()
+
+    # Sauvegarde des données hz non filtrées sur t pour calculer correctement les dates d'émergence
+    dict_current_hz_MS_raw = {key: df[df['axis'] == "MS"] for key, df in dict_current_hz.items()}
+    df_control_hz_MS_raw = df_control_hz[df_control_hz['axis'] == 'MS']
+
+    # Filtrage de tous les DataFrames sur [tmin, tmax]
+    df_control_axes = filter_by_t(df_control_axes, tmin, tmax)
+    df_control_axes_outputs = filter_by_t(df_control_axes_outputs, tmin, tmax)
+    df_control_organs = filter_by_t(df_control_organs, tmin, tmax)
+    df_control_elements = filter_by_t(df_control_elements, tmin, tmax)
+    df_control_elements_outputs = filter_by_t(df_control_elements_outputs, tmin, tmax)
+    df_control_hz = filter_by_t(df_control_hz, tmin, tmax)
+
+    dict_current_axes = {k: filter_by_t(df, tmin, tmax) for k, df in dict_current_axes.items()}
+    dict_current_organs = {k: filter_by_t(df, tmin, tmax) for k, df in dict_current_organs.items()}
+    dict_current_elements = {k: filter_by_t(df, tmin, tmax) for k, df in dict_current_elements.items()}
+    dict_current_hz = {k: filter_by_t(df, tmin, tmax) for k, df in dict_current_hz.items()}
+    dict_current_axes_outputs = {k: filter_by_t(df, tmin, tmax) for k, df in dict_current_axes_outputs.items()}
+    dict_current_elements_outputs = {k: filter_by_t(df, tmin, tmax) for k, df in dict_current_elements_outputs.items()}
+
     # Create filtered dictionaries and dataframes for MS only
     dict_current_hz_MS = {key: df[df['axis'] == "MS"] for key, df in dict_current_hz.items()}
     df_control_hz_MS = df_control_hz[df_control_hz['axis'] == 'MS']
     dict_current_elements_MS = {key: df[df['axis'] == "MS"] for key, df in dict_current_elements.items()}
     df_control_elements_MS = df_control_elements[df_control_elements['axis'] == 'MS']
     dict_current_axes_outputs_MS = {key: df[df['axis'] == "MS"] for key, df in dict_current_axes_outputs.items()}
-    df_control_axes_outputs_MS = df_control_axes_outputs[df_control_axes_outputs['axis'] == 'MS']
-
-
-    # Set tmin/tmax based on the first simulation available
-    first_sim_key = list(dict_current_axes.keys())[0]
-    tmin = dict_current_axes[first_sim_key].t.min()
-    tmax = dict_current_axes[first_sim_key].t.max()
+    df_control_axes_outputs_MS = df_control_axes_outputs[df_control_axes_outputs['axis'] == 'MS']     
+        
+    # # Set tmin/tmax based on the first simulation available
+    # first_sim_key = list(dict_current_axes.keys())[0]
+    # tmin = dict_current_axes[first_sim_key].t.min()
+    # tmax = dict_current_axes[first_sim_key].t.max()
 
     # 3. Plot Graphs into PDF
 

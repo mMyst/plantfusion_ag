@@ -17,8 +17,8 @@ import math
 def simulation(
     in_folder_legume, in_folder_wheat, out_folder,
     start_wheat, simulation_length, id_usm, 
-    run_postprocessing=False, run_graphs=False, writegeo=False, geostep=1,
-    wheatroot_type='profile',min_depth=None
+    usm_folder = 'LUBBAC', run_postprocessing=False, run_graphs=False, writegeo=False, geostep=1,
+    wheatroot_type='profile',min_depth=None, GAIc = 0.07
 ):
     try:
         # Create target Directory
@@ -43,6 +43,8 @@ def simulation(
             "RERmax": {5: 3.35e-06, 6: 2.1e-06, 7: 2.0e-06, 8: 1.83e-06, 9: 1.8e-06, 10: 1.65e-06, 11: 1.56e-06}
         }
     }
+    RERmax_vegetative_stages_example = None
+
     senescwheat_timestep = 1
     light_timestep = 4
   
@@ -81,7 +83,7 @@ def simulation(
         in_folder=in_folder_legume,
         out_folder=out_folder, 
         nameconfigfile='liste_usms_couplage.xls',
-        ongletconfigfile='LUBBAC',
+        ongletconfigfile=usm_folder,
         IDusm=id_usm, 
         planter=planter, 
         caribu_scene=True
@@ -103,8 +105,9 @@ def simulation(
         SOIL_PARAMETERS_FILENAME="inputs_soil_legume/Parametres_plante_exemple.xls",
         AXES_INITIAL_STATE_FILENAME="axes_initial_state.csv",
         HIDDENZONES_INITIAL_STATE_FILENAME="hiddenzones_initial_state.csv",
+        MANAGEMENT_FILENAME="management.csv",
         rootdistribtype=wheatroot_type,
-        gaic=0.07
+        gaic=GAIc
     )
 
     lighting = Light_wrapper(
@@ -122,7 +125,7 @@ def simulation(
                         out_folder=out_folder, 
                         IDusm=id_usm,
                         nameconfigfile='liste_usms_couplage.xls',
-                        ongletconfigfile='LUBBAC', 
+                        ongletconfigfile=usm_folder, 
                         legume_wrapper=legume, 
                         planter=planter, 
                         opt_residu=0, 
@@ -185,6 +188,7 @@ def simulation(
 
         wheat_t_count = 0
         wheat_day_count = 0
+        light_run_count = 0
         
 
         #compute GAIp using total triangle area stored in LVM and domain area from planter
@@ -212,7 +216,7 @@ def simulation(
                     legume.derive(t_legume)
 
                 lighting.writegeo=False
-                if t_legume%geostep == 0 :
+                if light_run_count%geostep == 0 :
                     lighting.writegeo=True 
 
                 wheat_input, stems = wheat.light_inputs(planter)
@@ -230,7 +234,7 @@ def simulation(
                 # wheat.GAIp = lighting.light.totaltrianglearea / lighting.domain_area
                 wheat.GAIp = elongwheat_tillering.compute_local_GAIp(
                     scene = lighting.light.to_plantGL(),
-                    radius = 0.10,
+                    radius = 0.125,
                     target_point=(0.125, 0.125, 0.0),
                     xy_only = True
                 )
@@ -249,6 +253,8 @@ def simulation(
                     parunit="RG",
                     stems=stems
                 )
+                light_run_count+=1
+
                 if daylight:
                     wheat.light_results(energy=wheat.energy(t_wheat), lighting=lighting)
 
@@ -316,6 +322,7 @@ if __name__ == "__main__":
     run_postprocessing = True
     run_graphs = True
     simulation(in_folder_legume, in_folder_wheat, out_folder, 
-               start_wheat, simulation_length, id_usm, min_depth=0.01,
+               start_wheat, simulation_length, id_usm, usm_folder='LUBBAC',
+               min_depth=0.01, GAIc = 0.07,
                writegeo=writegeo, geostep=geostep, 
                run_graphs=run_graphs, run_postprocessing=run_postprocessing)

@@ -92,7 +92,7 @@ def simulation(
         SENESCWHEAT_TIMESTEP=senescwheat_timestep,
         LIGHT_TIMESTEP=light_timestep,
         SOIL_PARAMETERS_FILENAME="inputs_soil_legume/Parametres_plante_exemple.xls",
-        MANAGEMENT_FILENAME="management_zsowing.csv",
+        MANAGEMENT_FILENAME="management.csv",
         rootdistribtype=wheatroot_type,
         coef_delay_til = coef_delay_til,
         coef_buffer_til = coef_buffer_til,
@@ -133,9 +133,12 @@ def simulation(
 
         for t in range(wheat.start_time, wheat.start_time + simulation_length, wheat.SENESCWHEAT_TIMESTEP):
 
+            activate_soil = wheat.doy(t) != wheat.next_day_next_hour(t)
+            daylight = (t % light_timestep == 0) and (wheat.PARi_next_hours(t) > 0)
 
 
-            if (bool(wheat.g.property('geometry')) and (((t % light_timestep == 0) and (wheat.PARi_next_hours(t) > 0)) or (wheat.doy(t) != wheat.next_day_next_hour(t)))):
+            if  (daylight or activate_soil):
+            
                 wheat_input, stems = wheat.light_inputs(planter)
 
                 if  ((writegeo==True) and (light_run_count%geostep == 0 )) :
@@ -143,22 +146,28 @@ def simulation(
                 else:
                     lighting.writegeo=False
                 
-
-                lighting.run(scenes=[wheat_input], day=wheat.doy(t), hour=wheat.hour(t), parunit="micromol.m-2.s-1", stems=stems)
+            
+                lighting.run(scenes=[wheat_input],
+                             day=wheat.doy(t), 
+                             hour=wheat.hour(t), 
+                             parunit="micromol.m-2.s-1", 
+                             stems=stems)
+                
                 light_run_count+=1
 
-                wheat.GAIp = elongwheat_tillering.compute_local_GAIp(
-                    scene = lighting.light.to_plantGL(),
-                    radius = 0.10,
-                    target_point=(0.125, 0.125, 0.0),
-                    xy_only = True
-                    )  
+                if bool(wheat.g.property('geometry')) :
+                    wheat.GAIp = elongwheat_tillering.compute_local_GAIp(
+                        scene = lighting.light.to_plantGL(),
+                        radius = 0.125,
+                        target_point=(0.125, 0.125, 0.0),
+                        xy_only = True
+                        )  
 
-                
-                if ((t % light_timestep == 0) and (wheat.PARi_next_hours(t) > 0)) :
+
+                if daylight :
                     wheat.light_results(energy=wheat.energy(t), lighting=lighting)
 
-                if (wheat.doy(t)  != wheat.next_day_next_hour(t) ) :
+                if activate_soil :
                     
                     day_count += 1
 
@@ -177,8 +186,6 @@ def simulation(
                         plants_light_interception,
                     ) = wheat.soil_inputs(soil, planter, lighting)
 
-
-                    
 
                     soil.run(
                         wheat.doy(t, soil3ds=True),
@@ -207,16 +214,16 @@ def simulation(
 if __name__ == "__main__":
     in_folder_legume = "inputs_soil_legume"
     in_folder_wheat = "inputs_fspmwheat"
-    out_folder = "outputs/Wheat_LUBBAC_why"
+    out_folder = "outputs/Wheat_LUBBAC_AdelChapitre_vf"
     start_wheat='18/11/2024' #semis au 18/11/2024, 3 feuilles au 07/01/2025 d'après données. 31/12/2024 pour éviter pb doy, t init = 2904
     simulation_length = 3430 #3370 = meme cumul thermique que référence. 3430 = arrêt à la fermeture du couvert blé d'après scan eric (09/04/2025)
-    id_usm = 2 #1 with reg, 2 without reg, 3 without reg and default aflalfa instead of timbale, all with perfect irrigation => only relevant for soil parameters here
+    id_usm = 100 #100 for soil3DS pure wheat (lower initial N) // intercrop usms : #1 with reg, 2 without reg, 3 without reg and default aflalfa instead of timbale, all with perfect irrigation => only relevant for soil parameters here
     writegeo = True
-    geostep = 10
-    run_postprocessing = True
+    geostep = 1
+    run_postprocessing = True   
     run_graphs = True
     simulation(in_folder_legume, in_folder_wheat, out_folder, 
                start_wheat, simulation_length, id_usm, min_depth=0.01,
                writegeo=writegeo, geostep=geostep, 
-                coef_delay_til = 2.0, coef_buffer_til = 0.5, gaic = 0.07,
+                coef_delay_til = 2.0, coef_buffer_til = 0.5, gaic = 0.11,
                run_postprocessing=run_postprocessing, run_graphs=run_graphs)

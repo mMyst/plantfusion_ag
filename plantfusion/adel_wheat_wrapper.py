@@ -167,7 +167,7 @@ class Wheat_wrapper(object):
         external_soil_model=False,
         forced_start_time=0,
         nitrates_uptake_forced=False,
-        initialize_nitrates_uptake=0.25,
+        initialize_nitrates_uptake=0.001,
         update_parameters_all_models=None,
         stored_times=None,
         option_static=False,
@@ -371,7 +371,7 @@ class Wheat_wrapper(object):
 
         # Name of the CSV files which contains the management data
         management = pandas.read_csv(os.path.join(in_folder, MANAGEMENT_FILENAME), header=None, index_col=0).squeeze("columns")
-        Zsowing = float(management.sowing_depth)
+        self.Zsowing = float(management.sowing_depth)
 
         # -- OUTPUTS CONFIGURATION --
 
@@ -982,7 +982,7 @@ class Wheat_wrapper(object):
 
                     self.tiller_window_history.append(row)
                     ###
-                    self.elongwheat_facade_.run(Tair, Tsoil, self.GAIp, option_static=self.option_static, tillers_replications=self.tillers_replications)
+                    self.elongwheat_facade_.run(Tair, Tsoil, self.GAIp, Zsowing=self.Zsowing, option_static=self.option_static, tillers_replications=self.tillers_replications)
 
                                       
                     # update geometry

@@ -127,6 +127,7 @@ def simulation(
             wheat.start_time=wheat.meteo[wheat.meteo['Date']==start_wheat].index[0]
         
         day_count = 0
+        light_run_count=0
 
         for t in range(wheat.start_time, wheat.start_time + simulation_length, wheat.SENESCWHEAT_TIMESTEP):
 
@@ -135,13 +136,14 @@ def simulation(
             if (bool(wheat.g.property('geometry')) and (((t % light_timestep == 0) and (wheat.PARi_next_hours(t) > 0)) or (wheat.doy(t) != wheat.next_day_next_hour(t)))):
                 wheat_input, stems = wheat.light_inputs(planter)
 
-                if  ((writegeo==True) and (t%geostep*light_timestep == 0 )) :
+                if  ((writegeo==True) and (light_run_count%geostep == 0 )) :
                     lighting.writegeo=True 
                 else:
                     lighting.writegeo=False
                 
 
                 lighting.run(scenes=[wheat_input], day=wheat.doy(t), hour=wheat.hour(t), parunit="micromol.m-2.s-1", stems=stems)
+                light_run_count+=1
 
                 wheat.GAIp = elongwheat_tillering.compute_local_GAIp(
                     scene = lighting.light.to_plantGL(),
@@ -202,9 +204,9 @@ def simulation(
 if __name__ == "__main__":
     in_folder_legume = "inputs_soil_legume"
     in_folder_wheat = "inputs_fspmwheat"
-    out_folder = "outputs/Wheat_LUBBAC_AdelZsow"
+    out_folder = "outputs/Wheat_LUBBAC_AdelZsow_fixed"
     start_wheat='18/11/2024' #semis au 18/11/2024, 3 feuilles au 07/01/2025 d'après données. 31/12/2024 pour éviter pb doy, t init = 2904
-    simulation_length = 4000 #def is 4000. 3370 matches the max thermal age of the default CNwheat simulation
+    simulation_length = 3430 #def is 4000. 3370 matches the max thermal age of the default CNwheat simulations. 3430 = arrêt à la fermeture du couvert blé d'après scan eric (09/04/2025)
     id_usm = 2 #1 with reg, 2 without reg, 3 without reg and default aflalfa instead of timbale, all with perfect irrigation => only relevant for soil parameters here
     writegeo = True
     geostep = 1
