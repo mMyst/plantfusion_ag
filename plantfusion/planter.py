@@ -291,6 +291,7 @@ class Planter:
 
         self.legume_nbcote = []
         self.wheat_positions = [[] for i in range(len(self.indexer.wheat_names))]
+        self.lgrass_positions = [[] for i in range(len(self.indexer.lgrass_names))]
         self.other_positions = [[] for i in range(len(self.indexer.other_names))]
 
         self.domain = ((0.0, 0.0), (xy_square_length, xy_square_length))
@@ -338,6 +339,7 @@ class Planter:
         self.inter_rows = inter_rows
         self.legume_nbcote = []
         self.wheat_positions = [[] for i in range(len(self.indexer.wheat_names))]
+        self.lgrass_positions = [[] for i in range(len(self.indexer.lgrass_names))]
         self.other_positions = [[] for i in range(len(self.indexer.other_names))]
 
         for name, density in plant_density.items():
@@ -354,13 +356,15 @@ class Planter:
                 self.transformations["translate"][i] = (0.0, (i) * inter_rows, 0.0)
             for i in self.indexer.wheat_index:
                 self.transformations["translate"][i] = (0.0, (i - 0.5) * inter_rows, 0.0)
+            for i in self.indexer.lgrass_index:
+                self.transformations["translate"][i] = (0.0, (i - 0.5) * inter_rows, 0.0)
             for i in self.indexer.other_index:
                 self.transformations["translate"][i] = (0.0, (i - 0.5) * inter_rows, 0.0)
 
         # only two species
         else:
             # 2 wheats ou combinaison avec 1 ou 2 autres FSPM
-            if len(self.indexer.wheat_names) >= 1  or len(self.indexer.other_names) > 1:
+            if len(self.indexer.wheat_names) >= 1 or len(self.indexer.lgrass_names) >= 1 or len(self.indexer.other_names) > 1:
                 self.transformations["translate"][0] = (0.0, -inter_rows, 0.0)
 
             # 2 legume
@@ -395,6 +399,7 @@ class Planter:
         #on crée [[..],[..],..[..]] avec autant de [..] que d'instance de fspm de chaque type 
         self.legume_positions = [[] for i in range(len(self.indexer.legume_names))]
         self.wheat_positions =  [[] for i in range(len(self.indexer.wheat_names))]
+        self.lgrass_positions = [[] for i in range(len(self.indexer.lgrass_names))]
         self.other_positions =  [[] for i in range(len(self.indexer.other_names))]
 
         
@@ -409,6 +414,9 @@ class Planter:
                 elif name in self.indexer.wheat_names:
                     i = self.indexer.wheat_names.index(name)
                     self.wheat_positions[i] = positions
+                elif name in self.indexer.lgrass_names:
+                    i = self.indexer.lgrass_names.index(name)
+                    self.lgrass_positions[i] = positions
                 else:
                     i = self.indexer.other_names.index(name)
                     self.other_positions[i] = positions
@@ -451,6 +459,8 @@ class Planter:
         """        
         self.plant_density = plant_density
         self.inter_rows = inter_rows
+        self.lgrass_positions = [[] for i in range(len(self.indexer.lgrass_names))]
+        self.other_positions = [[] for i in range(len(self.indexer.other_names))]
 
         for i in self.indexer.wheat_index:
             self.number_of_plants[i] = 50
@@ -487,7 +497,19 @@ class Planter:
         if xy_plane is None:
             # si recalcul le domain via create_heterogeneous_canopy
             if not self.indexer.legume_active:
-                self.type_domain = "create_heterogeneous_canopy"
+                if self.indexer.wheat_active:
+                    self.type_domain = "create_heterogeneous_canopy"
+                elif self.indexer.lgrass_active:
+                    self.type_domain = "lgrass"
+                    default_density = 400.0
+                    if self.indexer.lgrass_names[0] in self.plant_density:
+                        default_density = float(self.plant_density[self.indexer.lgrass_names[0]])
+                    elif 1 in self.plant_density:
+                        default_density = float(self.plant_density[1])
+                    side = math.sqrt(1.0 / max(default_density, 1e-6))
+                    self.domain = ((0.0, 0.0), (side, side))
+                else:
+                    self.type_domain = "create_heterogeneous_canopy"
             elif not self.indexer.wheat_active:
                 self.type_domain = "l-egume"
                 # convertit domain cm en m
@@ -659,7 +681,7 @@ class Planter:
             positions = []
 
             inter_plants = (#space between plants within the row
-                2 * self.domain[1][1] / self.number_of_plants[self.indexer.wheat_index[indice_instance]]
+                2 * self.domain[1][1] / self.number_of_plants[self.indexer.other_index[indice_instance]]
                 #2 * length of the row / number of plants in this fspm instance, as indicated by the indexer
             )
             nrows = 2
@@ -669,7 +691,7 @@ class Planter:
             rows_y = [self.inter_rows * 1.5, ((self.total_n_rows / nrows) + 1.5) * self.inter_rows]
             #rows y coordinates = [1st row is placed at a distance of 1.5 inter row from the edge of the domain, 2nd row is placed X inter-rows further, X being the ratio ]
             for y in rows_y:
-                for ix in range(int(self.number_of_plants[self.indexer.wheat_index[indice_instance]] / nrows)):
+                for ix in range(int(self.number_of_plants[self.indexer.other_index[indice_instance]] / nrows)):
                     x = inter_plants * (0.5 + ix)
                     p = (
                         random.uniform(x - self.noise_plant_positions, x + self.noise_plant_positions),
@@ -680,6 +702,85 @@ class Planter:
 
         self.other_positions[indice_instance] = positions
 
+        return positions
+
+    def generate_random_lgrass(self, indice_instance=0, seed=None):
+        """Compute random plant positions for l-grass fspm
+
+        Parameters
+        ----------
+        indice_instance : int, optional
+            l-grass instance index in ``indexer.lgrass_names``, by default 0
+        seed : int, optional
+            random seed, by default None
+
+        Returns
+        -------
+        list of tuple
+            list of plant positions (x, y, z) in m
+        """
+        s = seed if seed is not None else 1234
+        random.seed(s)
+        numpy.random.seed(s)
+
+        if self.lgrass_positions[indice_instance] != []:
+            positions = self.lgrass_positions[indice_instance]
+        else:
+            positions = []
+            nb_plt = self.number_of_plants[self.indexer.lgrass_index[indice_instance]]
+            for _ in range(nb_plt):
+                positions.append(
+                    (
+                        float(numpy.random.uniform(self.domain[0][0], self.domain[1][0])),
+                        float(numpy.random.uniform(self.domain[0][1], self.domain[1][1])),
+                        0.0,
+                    )
+                )
+
+        self.lgrass_positions[indice_instance] = positions
+        return positions
+
+    def generate_row_lgrass(self, indice_instance=0, seed=None):
+        """Compute row plant positions for l-grass fspm
+
+        Parameters
+        ----------
+        indice_instance : int, optional
+            l-grass instance index in ``indexer.lgrass_names``, by default 0
+        seed : int, optional
+            random seed, by default None
+
+        Returns
+        -------
+        list of tuple
+            list of plant positions (x, y, z) in m
+        """
+        s = seed if seed is not None else 1234
+        random.seed(s)
+        numpy.random.seed(s)
+
+        if self.lgrass_positions[indice_instance] != []:
+            positions = self.lgrass_positions[indice_instance]
+        else:
+            positions = []
+            nb_plt = max(1, self.number_of_plants[self.indexer.lgrass_index[indice_instance]])
+            nrows = 2
+            inter_plants = nrows * (self.domain[1][0] - self.domain[0][0]) / nb_plt
+            rows_y = [self.inter_rows * 1.5, ((self.total_n_rows / nrows) + 1.5) * self.inter_rows]
+            per_row = max(1, int(math.ceil(nb_plt / nrows)))
+            for y in rows_y:
+                for ix in range(per_row):
+                    if len(positions) >= nb_plt:
+                        break
+                    x = inter_plants * (0.5 + ix)
+                    p = (
+                        random.uniform(x - self.noise_plant_positions, x + self.noise_plant_positions),
+                        random.uniform(y - self.noise_plant_positions, y + self.noise_plant_positions),
+                        0.0,
+                    )
+                    positions.append(p)
+
+        self.lgrass_positions[indice_instance] = positions
         return positions
 
     def generate_row_wheat(

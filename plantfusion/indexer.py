@@ -22,25 +22,30 @@ class Indexer:
         ordered list of all instances of l-egume wrappers in your simulation, by default []
     other_names : list, optional
         ordered list of all instances of custom wrappers not in plantfusion in your simulation, by default []
+    lgrass_names : list, optional
+        ordered list of all instances of l-grass wrappers in your simulation, by default []
 
     """
 
-    def __init__(self, global_order=[], wheat_names=[], legume_names=[], other_names=[]) -> None:
+    def __init__(self, global_order=None, wheat_names=None, legume_names=None, other_names=None, lgrass_names=None) -> None:
         """Constructor, initialize simulation lists of FSPM
         """        
-        self.global_order: list = global_order
-        self.wheat_names: list = wheat_names
-        self.legume_names: list = legume_names
-        self.other_names: list = other_names
+        self.global_order: list = list(global_order) if global_order is not None else []
+        self.wheat_names: list = list(wheat_names) if wheat_names is not None else []
+        self.legume_names: list = list(legume_names) if legume_names is not None else []
+        self.other_names: list = list(other_names) if other_names is not None else []
+        self.lgrass_names: list = list(lgrass_names) if lgrass_names is not None else []
 
-        self.legume_active: bool = legume_names != []
-        self.wheat_active: bool = wheat_names != []
+        self.legume_active: bool = self.legume_names != []
+        self.wheat_active: bool = self.wheat_names != []
+        self.lgrass_active: bool = self.lgrass_names != []
 
-        self.legume_number_of_species: list = [1] * len(legume_names)
+        self.legume_number_of_species: list = [1] * len(self.legume_names)
 
-        self.wheat_index: list = [global_order.index(name) for name in wheat_names if name in global_order]
-        self.legume_index: list = [global_order.index(name) for name in legume_names if name in global_order]
-        self.other_index: list = [global_order.index(name) for name in other_names if name in global_order]
+        self.wheat_index: list = [self.global_order.index(name) for name in self.wheat_names if name in self.global_order]
+        self.legume_index: list = [self.global_order.index(name) for name in self.legume_names if name in self.global_order]
+        self.lgrass_index: list = [self.global_order.index(name) for name in self.lgrass_names if name in self.global_order]
+        self.other_index: list = [self.global_order.index(name) for name in self.other_names if name in self.global_order]
 
     def update_legume_several_species(self, name, number_of_species=None):
         """Updates all ordered list of FSPM wrappers if one instance of l-egume wrapper has several species involved
@@ -65,6 +70,7 @@ class Indexer:
 
         # update global index of each fspm
         self.wheat_index = [self.global_order.index(name) for name in self.wheat_names if name in self.global_order]
+        self.lgrass_index = [self.global_order.index(name) for name in self.lgrass_names if name in self.global_order]
         self.other_index = [self.global_order.index(name) for name in self.other_names if name in self.global_order]
         self.legume_index = []
         n_before = ""
