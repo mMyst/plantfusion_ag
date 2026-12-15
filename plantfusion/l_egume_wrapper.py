@@ -464,7 +464,8 @@ class L_egume_wrapper(object):
                 species_not_legume = [i for i in organs_results["VegetationType"].unique() if i != self.global_index]
             filtered_data = organs_results[(organs_results.VegetationType.isin(species_not_legume))]
             if not filtered_data.empty:
-                pari_canopy += numpy.sum(filtered_data["par Ei"]) * energy
+                c= (3600 * 24) / 1000000
+                pari_canopy += numpy.sum(filtered_data["par Ei"]*filtered_data["Area"]) * energy * c
 
         ratio_pari_plante = self.invar["parip"] / (pari_canopy + 10e-15)
         self.epsi = pari_soil * ratio_pari_plante
